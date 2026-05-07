@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Curhat Yuk! — Ruang Curhat Anonim</title>
+    <!-- Font & Ikon -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #2e1065 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            color: #f1f5f9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(to right, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Formulir Curhat */
+        .chat-form {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 32px;
+        }
+
+        .chat-form textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 16px;
+            color: white;
+            font-size: 1rem;
+            font-family: 'Inter', monospace;
+            resize: vertical;
+            transition: all 0.2s;
+        }
+
+        .chat-form textarea:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #8b5cf6, #6366f1);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px #4f46e5;
+        }
+
+        /* Daftar Curhat */
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .confession-card {
+            background: rgba(30, 27, 46, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 20px;
+            border-left: 4px solid #8b5cf6;
+            transition: transform 0.2s;
+        }
+
+        .confession-card:hover {
+            transform: translateX(6px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            color: #a5b4fc;
+            font-size: 0.8rem;
+        }
+
+        .anonymous-badge {
+            background: rgba(139, 92, 246, 0.2);
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1rem;
+            opacity: 0.6;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .message {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .timestamp {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-align: right;
+        }
+
+        .empty-feed {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 32px;
+            color: #94a3b8;
+        }
+
+        .footer-text {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 550px) {
+            .chat-form { padding: 18px; }
+            .confession-card { padding: 16px; }
+            .btn { padding: 8px 18px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-comment-dots"></i> Curhat Yuk!</h1>
+            <p>Bebaskan isi hatimu | Sepenuhnya anonim & gratis</p>
+        </div>
+
+        <div class="chat-form">
+            <textarea id="confessionInput" rows="3" placeholder="Tulis curhatanmu... (tidak ada yang tahu itu kamu)"></textarea>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="postBtn"><i class="fas fa-paper-plane"></i> Kirim Curhat</button>
+            </div>
+        </div>
+
+        <div id="feedContainer" class="feed">
+            <!-- Daftar curhat akan muncul di sini lewat JavaScript -->
+            <div class="empty-feed">
+                <i class="fas fa-comment-slash"></i> <br/>
+                Belum ada curhat. Jadilah yang pertama!
+            </div>
+        </div>
+        <div class="footer-text">
+            <i class="fas fa-ban"></i> Hard Delete: Hanya kamu yang bisa menghapus curhatmu sendiri setelah refresh halaman
+        </div>
+    </div>
+
+    <script>
+        // === Konfigurasi storage ===
+        const STORAGE_KEY = 'Curhatan_App';
+        
+        // Data curhatan: array of objek { id, text, timestamp, sessionId }
+        let confessions = [];
+        
+        // 🔧 Helper untuk mendapatkan session-id unik (identitas sementara pengguna)
+        function getDeviceSession() {
+            let session = localStorage.getItem('curhat_session_id');
+            if (!session) {
+                session = 'user_' + Math.random().toString(36).substring(2, 12) + Date.now();
+                localStorage.setItem('curhat_session_id', session);
+            }
+            return session;
+        }
+        
+        const currentSession = getDeviceSession();
+        
+        // Memuat data dari localStorage
+        function loadConfessions() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    confessions = JSON.parse(stored);
+                } catch(e) { console.error(e); confessions = []; }
+            } else {
+                confessions = [];
+            }
+            renderFeed();
+        }
+        
+        // Menyimpan data ke localStorage
+        function saveConfessions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(confessions));
+        }
+        
+        // Menambahkan curhatan baru
+        function addConfession(text) {
+            if (!text.trim()) {
+                alert("Curhatan tidak boleh kosong!");
+                return false;
+            }
+            
+            const newConfession = {
+                id: Date.now() + Math.random().toString(36).substring(2, 6),
+                text: text.trim(),
+                timestamp: new Date().toLocaleString('id-ID'),
+                sessionId: currentSession
+            };
+            
+            confessions.unshift(newConfession); // curhat baru di atas
+            saveConfessions();
+            renderFeed();
+            return true;
+        }
+        
+        // Hapus curhatan (hanya jika sessionId miliknya sendiri)
+        function deleteConfession(id) {
+            const confessionToDelete = confessions.find(c => c.id == id);
+            if (!confessionToDelete) return;
+            
+            // Validasi: hanya si pembuat yang bisa hapus
+            if (confessionToDelete.sessionId === currentSession) {
+                confessions = confessions.filter(c => c.id != id);
+                saveConfessions();
+                renderFeed();
+            } else {
+                alert("Kamu hanya bisa menghapus curhatan yang kamu tulis sendiri!");
+            }
+        }
+        
+        // Render semua curhatan ke container
+        function renderFeed() {
+            const feedContainer = document.getElementById('feedContainer');
+            if (!feedContainer) return;
+            
+            if (confessions.length === 0) {
+                feedContainer.innerHTML = `
+                    <div class="empty-feed">
+                        <i class="fas fa-comment-slash"></i> <br/>
+                        Belum ada curhat. Jadilah yang pertama!
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            confessions.forEach(conf => {
+                // Tampilkan badge anonim plus kondisi hard delete
+                const isOwner = (conf.sessionId === currentSession);
+                html += `
+                    <div class="confession-card" data-id="${conf.id}">
+                        <div class="card-header">
+                            <span class="anonymous-badge">
+                                <i class="fas fa-user-secret"></i> Anonim
+                            </span>
+                            ${isOwner ? `<button class="delete-btn" onclick="deleteConfession('${conf.id}')" title="Hapus curhatku"><i class="fas fa-trash-alt"></i></button>` : '<span style="opacity:0.2; font-size:12px;"><i class="fas fa-lock"></i></span>'}
+                        </div>
+                        <div class="message">
+                            ${escapeHtml(conf.text)}
+                        </div>
+                        <div class="timestamp">
+                            <i class="far fa-clock"></i> ${conf.timestamp}
+                        </div>
+                    </div>
+                `;
+            });
+            feedContainer.innerHTML = html;
+        }
+        
+        // Escape HTML biar aman dari XSS
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        // Event handler untuk tombol Posting
+        function handlePost() {
+            const inputEl = document.getElementById('confessionInput');
+            const text = inputEl.value;
+            const success = addConfession(text);
+            if (success) {
+                inputEl.value = ''; // reset form
+                inputEl.focus();
+                // Scroll sedikit ke atas buat liat curhatan baru
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', () => {
+            loadConfessions();
+            
+            const postBtn = document.getElementById('postBtn');
+            if (postBtn) {
+                postBtn.addEventListener('click', handlePost);
+            }
+            // Tekan Enter + Ctrl (atau Cmd) untuk submit cepat
+            const textarea = document.getElementById('confessionInput');
+            textarea.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handlePost();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
